@@ -50,21 +50,11 @@
 
                 </div>
 
-                <!-- 已上传文件 -->
                 <div class="uploaded-file" *ngIf="uploadedFile">
 
-
-
                     <div class="file-info">
-
-                        <strong>
-                            {{ uploadedFile.fileName }}
-                        </strong>
-
-                        <span>
-                            {{ formatFileSize(uploadedFile.fileSize) }}
-                        </span>
-
+                        <strong>{{ uploadedFile.fileName }}</strong>
+                        <span>{{ formatFileSize(uploadedFile.fileSize) }}</span>
                     </div>
 
                     <div class="file-actions">
@@ -78,10 +68,12 @@
                         </button>
 
                     </div>
-                    <div class="file-analysis-hint">
-                        文件已添加，请输入你的问题。
-                        发送前需要确认是否将文件内容提供给 AI 分析。
-                    </div>
+
+                </div>
+
+                <div class="file-analysis-hint" *ngIf="uploadedFile">
+                    文件已添加，请输入需要分析的问题。
+                    发送前会询问是否将文件内容提供给 AI。
                 </div>
 
                 <!-- 文件内容预览 -->

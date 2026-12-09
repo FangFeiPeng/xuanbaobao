@@ -29,11 +29,13 @@ export class ChatInputComponent {
     }
 
     this.messageSent.emit(text);
-    this.message = '';
   }
 
   stop(): void {
     this.stopRequested.emit();
+  }
+  clearMessage(): void {
+    this.message = '';
   }
 
   onKeyDown(event: KeyboardEvent): void {

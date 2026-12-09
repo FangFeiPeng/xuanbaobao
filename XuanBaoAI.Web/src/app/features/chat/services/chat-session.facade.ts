@@ -10,7 +10,7 @@ import { ChatHistoryService } from '../../../core/services/chat-history.service'
 export class ChatSessionFacade {
 
   sessions: ChatSession[] = [];
-
+loading = false;
   currentSessionId = '';
 
   constructor(
@@ -23,8 +23,14 @@ export class ChatSessionFacade {
     );
   }
 
-  async loadSessions(): Promise<void> {
+async loadSessions(): Promise<void> {
+  if (this.loading) {
+    return;
+  }
 
+  this.loading = true;
+
+  try {
     const result = await firstValueFrom(
       this.historyService.getSessions()
     );
@@ -35,13 +41,41 @@ export class ChatSessionFacade {
       loaded: false
     }));
 
+    this.currentSessionId = '';
+
     if (this.sessions.length > 0) {
-      await this.selectSession(this.sessions[0].id);
-    } else {
-      this.currentSessionId = '';
+      await this.loadSessionMessages(this.sessions[0].id);
     }
+
+  } finally {
+    this.loading = false;
+  }
+}
+
+private async loadSessionMessages(
+  id: string
+): Promise<ChatSession | undefined> {
+
+  const session = this.sessions.find(
+    item => item.id === id
+  );
+
+  if (!session) {
+    return undefined;
   }
 
+  if (!session.loaded) {
+    session.messages = await firstValueFrom(
+      this.historyService.getMessages(id)
+    );
+
+    session.loaded = true;
+  }
+
+  this.currentSessionId = id;
+
+  return session;
+}
   async createSession(
     provider: string,
     model: string,
@@ -72,32 +106,22 @@ export class ChatSessionFacade {
     return session;
   }
 
-  async selectSession(
-    id: string
-  ): Promise<ChatSession | undefined> {
+async selectSession(
+  id: string
+): Promise<ChatSession | undefined> {
 
-    const session = this.sessions.find(
-      item => item.id === id
-    );
-
-    if (!session) {
-      return undefined;
-    }
-
-    if (!session.loaded) {
-
-      const messages = await firstValueFrom(
-        this.historyService.getMessages(id)
-      );
-
-      session.messages = messages;
-      session.loaded = true;
-    }
-
-    this.currentSessionId = id;
-
-    return session;
+  if (this.loading) {
+    return undefined;
   }
+
+  this.loading = true;
+
+  try {
+    return await this.loadSessionMessages(id);
+  } finally {
+    this.loading = false;
+  }
+}
 
   async deleteSession(
     id: string
