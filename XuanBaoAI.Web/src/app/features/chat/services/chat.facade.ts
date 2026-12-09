@@ -6,7 +6,10 @@ import { ChatHistoryService } from '../../../core/services/chat-history.service'
 import { ChatMessage } from '../../../core/models/chat-message.model';
 import { ChatSession } from '../../../core/models/chat-session.model';
 import { ChatSessionFacade } from './chat-session.facade';
-
+export type ChatSendResult =
+    | 'completed'
+    | 'cancelled'
+    | 'failed';
 @Injectable({
     providedIn: 'root'
 })
@@ -29,13 +32,14 @@ export class ChatFacade {
         provider: string,
         model: string,
         requestText?: string
-    ): Promise<void> {
+    ): Promise<ChatSendResult> {
 
         text = text.trim();
 
         if (!text || this.loading || !provider || !model) {
-            return;
+            return 'failed';
         }
+
 
         this.loading = true;
         this.streaming = true;
@@ -185,12 +189,14 @@ export class ChatFacade {
             if (!userSaved) {
                 this.errorMessage += '，用户消息未保存';
             }
+            return cancelled ? 'cancelled' : 'failed';
 
         } finally {
             this.loading = false;
             this.streaming = false;
             this.streamController = undefined;
         }
+        return 'completed';
     }
 
     stopGeneration(): void {

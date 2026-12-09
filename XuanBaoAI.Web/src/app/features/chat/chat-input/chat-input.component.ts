@@ -37,7 +37,9 @@ export class ChatInputComponent {
   clearMessage(): void {
     this.message = '';
   }
-
+setMessage(text: string): void {
+  this.message = text;
+}
   onKeyDown(event: KeyboardEvent): void {
     if (
       event.key === 'Enter' &&
