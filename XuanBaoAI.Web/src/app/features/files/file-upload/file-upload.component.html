@@ -1,0 +1,25 @@
+<div class="file-upload">
+
+  <label class="upload-button">
+
+    <input
+      type="file"
+      accept=".txt,.json,.cs,.ts,.js,.html,.css,.scss,.md"
+      [disabled]="disabled || uploading"
+      (change)="onFileSelected($event)"
+    >
+
+    <span>
+      {{ uploading ? '正在上传...' : '添加文件' }}
+    </span>
+
+  </label>
+
+  <span
+    class="upload-error"
+    *ngIf="errorMessage"
+  >
+    {{ errorMessage }}
+  </span>
+
+</div>

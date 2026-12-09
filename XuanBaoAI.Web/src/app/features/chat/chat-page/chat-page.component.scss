@@ -1,0 +1,114 @@
+:host {
+  display: block;
+  height: 100vh;
+}
+
+.app-layout {
+  display: flex;
+  height: 100vh;
+  background: #ffffff;
+}
+
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  border-right: 1px solid #e5e7eb;
+  background: #f7f7f8;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  min-height: 75px;
+  padding: 15px 30px;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.page-title {
+  h3 {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  span {
+    font-size: 12px;
+    color: #64748b;
+  }
+}
+
+.input-area {
+  padding: 15px 30px 20px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.input-box {
+  max-width: 850px;
+  margin: 0 auto;
+}
+
+.error-message {
+  max-width: 850px;
+  margin: 0 auto 10px;
+  color: #dc2626;
+  font-size: 13px;
+}
+
+.footer-text {
+  margin-top: 10px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+app-chat-sidebar {
+  display: block;
+  height: 100%;
+}
+
+app-model-selector {
+  display: block;
+}
+
+app-chat-window {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+app-chat-input {
+  display: block;
+  width: 100%;
+}
+
+@media (max-width: 700px) {
+  .sidebar {
+    width: 150px;
+  }
+
+  .topbar {
+    padding: 12px;
+    flex-wrap: wrap;
+  }
+
+  .input-area {
+    padding: 10px;
+  }
+}
+.file-analysis-hint {
+  max-width: 850px;
+  margin: 0 auto 10px;
+  padding: 8px 12px;
+  background: #f0fdf4;
+  color: #166534;
+  border-radius: 8px;
+  font-size: 12px;
+}

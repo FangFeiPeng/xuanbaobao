@@ -1,0 +1,74 @@
+<section
+  class="chat-area"
+  #chatArea
+  (scroll)="onChatScroll()">
+
+  <div
+    class="welcome"
+    *ngIf="messages.length === 0">
+
+    <h1>轩宝宝</h1>
+    <p>有什么能帮到你的?</p>
+
+  </div>
+
+  <div class="messages">
+
+    <div
+      class="message"
+      *ngFor="let message of messages"
+      [class.user]="message.role === 'user'"
+      [class.assistant]="message.role === 'assistant'">
+
+      <div class="avatar">
+        {{ message.role === 'user' ? 'You' : '轩' }}
+      </div>
+
+      <div class="message-body">
+
+        <div class="message-content">
+
+          <div
+            *ngIf="isStreamingMessage(message)"
+            class="streaming-text">
+            {{ message.content }}
+          </div>
+
+          <app-markdown-viewer
+            *ngIf="!isStreamingMessage(message)"
+            [content]="message.content">
+          </app-markdown-viewer>
+
+        </div>
+
+        <button
+          *ngIf="message.role === 'assistant'"
+          type="button"
+          class="copy-button"
+          (click)="copyMessage(message)">
+
+          {{ copiedMessage === message ? 'Copied' : '复制' }}
+
+        </button>
+
+      </div>
+
+    </div>
+
+    <div class="thinking" *ngIf="streaming">
+      轩宝宝正思考...
+    </div>
+
+  </div>
+
+</section>
+
+<button
+  *ngIf="showScrollToBottom"
+  type="button"
+  class="scroll-bottom-button"
+  (click)="scrollToBottom()">
+
+  滚动至底部
+
+</button>

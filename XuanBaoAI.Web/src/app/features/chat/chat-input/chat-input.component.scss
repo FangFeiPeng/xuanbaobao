@@ -1,0 +1,40 @@
+.chat-input-container {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 14px;
+  background: white;
+}
+
+textarea {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  resize: none;
+  font: inherit;
+  line-height: 1.6;
+}
+
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+  color: white;
+  cursor: pointer;
+}
+
+.send-button {
+  background: #2563eb;
+}
+
+.stop-button {
+  background: #dc2626;
+}
+
+button:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}

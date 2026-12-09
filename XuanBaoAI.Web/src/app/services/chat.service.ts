@@ -2,40 +2,22 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-export interface ChatMessage {
-    role: 'user' | 'assistant';
-    content: string;
-}
+import { ChatMessage } from '../core/models/chat-message.model';
 
-export interface AIProvider {
-    id: string;
-    name: string;
-    defaultModel: string;
-    models: string[];
-}
+import { ChatSession } from '../core/models/chat-session.model';
 
-export interface ModelResponse {
-    defaultProvider: string;
-    providers: AIProvider[];
-}
+import { AIProvider } from '../core/models/ai-provider.model';
+import { AiApiService } from '../core/services/ai-api.service';
 
-export interface ChatResponse {
-    success: boolean;
-    provider: string;
-    model: string;
-    answer: string;
-}
+import { ChatHistoryService } from '../core/services/chat-history.service';
 
-export interface ChatSession {
-    id: string;
-    title: string;
-    provider: string;
-    model: string;
-    createdAt?: string;
-    updatedAt?: string;
-    messages: ChatMessage[];
-    loaded?: boolean;
-}
+import { ModelService } from '../core/services/model.service';
+import {
+    ModelResponse,
+    ChatResponse,
+    CreateSessionResponse,
+    OperationResponse
+} from '../core/models/ai-response.model';
 
 @Injectable({
     providedIn: 'root'
@@ -45,13 +27,15 @@ export class ChatService {
     private readonly apiUrl =
         'https://localhost:7081/api';
 
-    constructor(private http: HttpClient) { }
-
+    constructor(
+        private http: HttpClient,
+        private aiApiService: AiApiService,
+        private historyService: ChatHistoryService,
+        private modelService: ModelService
+    ) { }
     // 获取模型列表
     getModels(): Observable<ModelResponse> {
-        return this.http.get<ModelResponse>(
-            `${this.apiUrl}/Model`
-        );
+        return this.modelService.getModels();
     }
 
     // 发送消息给 AI
@@ -60,21 +44,17 @@ export class ChatService {
         model: string,
         messages: ChatMessage[]
     ): Observable<ChatResponse> {
-        return this.http.post<ChatResponse>(
-            `${this.apiUrl}/Chat`,
-            {
-                provider,
-                model,
-                messages
-            }
+
+        return this.aiApiService.sendMessage(
+            provider,
+            model,
+            messages
         );
     }
 
     // 获取历史会话
     getSessions(): Observable<ChatSession[]> {
-        return this.http.get<ChatSession[]>(
-            `${this.apiUrl}/history/sessions`
-        );
+        return this.historyService.getSessions();
     }
 
     // 创建会话
@@ -82,29 +62,31 @@ export class ChatService {
         title: string,
         provider: string,
         model: string
-    ): Observable<{ success: boolean; sessionId: string }> {
-        return this.http.post<
-            { success: boolean; sessionId: string }
-        >(
-            `${this.apiUrl}/history/sessions`,
-            { title, provider, model }
+    ): Observable<CreateSessionResponse> {
+
+        return this.historyService.createSession(
+            title,
+            provider,
+            model
         );
     }
 
     // 获取会话消息
-    getMessages(sessionId: string): Observable<ChatMessage[]> {
-        return this.http.get<ChatMessage[]>(
-            `${this.apiUrl}/history/sessions/${encodeURIComponent(sessionId)}/messages`
-        );
+    getMessages(
+        sessionId: string
+    ): Observable<ChatMessage[]> {
+
+        return this.historyService.getMessages(sessionId);
     }
 
     // 保存消息
     saveMessage(
         sessionId: string,
         message: ChatMessage
-    ): Observable<{ success: boolean }> {
-        return this.http.post<{ success: boolean }>(
-            `${this.apiUrl}/history/sessions/${encodeURIComponent(sessionId)}/messages`,
+    ): Observable<OperationResponse> {
+
+        return this.historyService.saveMessage(
+            sessionId,
             message
         );
     }
@@ -112,21 +94,17 @@ export class ChatService {
         sessionId: string,
         title: string
     ): Observable<{ success: boolean; title: string }> {
-
-        return this.http.put<
-            { success: boolean; title: string }
-        >(
-            `${this.apiUrl}/history/sessions/${encodeURIComponent(sessionId)}/title`,
-            { title }
+        return this.historyService.updateSessionTitle(
+            sessionId,
+            title
         );
     }
     // 删除会话
     deleteSession(
         sessionId: string
-    ): Observable<{ success: boolean }> {
-        return this.http.delete<{ success: boolean }>(
-            `${this.apiUrl}/history/sessions/${encodeURIComponent(sessionId)}`
-        );
+    ): Observable<OperationResponse> {
+
+        return this.historyService.deleteSession(sessionId);
     }
     async streamMessage(
         provider: string,
@@ -252,4 +230,12 @@ export class ChatService {
             reader.releaseLock();
         }
     }
+
 }
+export type {
+    ChatMessage,
+    ChatSession,
+    AIProvider,
+    ModelResponse,
+    ChatResponse
+};

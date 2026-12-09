@@ -1,0 +1,30 @@
+.file-upload {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.upload-button {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.upload-button:hover {
+  background: #f3f4f6;
+}
+
+.upload-button input {
+  display: none;
+}
+
+.upload-error {
+  color: #dc2626;
+  font-size: 12px;
+}

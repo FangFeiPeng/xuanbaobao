@@ -1,0 +1,44 @@
+<div class="sidebar-container">
+
+  <div class="brand">
+    <h2>XuanBaoAI</h2>
+    <span>Personal AI Assistant</span>
+  </div>
+
+  <button
+    type="button"
+    class="new-chat"
+    [disabled]="loading"
+    (click)="create()">
+    + 新建对话
+  </button>
+
+  <div class="session-list">
+
+    <div
+      *ngFor="let session of sessions"
+      class="session-row"
+      [class.active]="session.id === currentSessionId">
+
+      <button
+        type="button"
+        class="session-title"
+        [disabled]="loading"
+        (click)="select(session.id)">
+        {{ session.title }}
+      </button>
+
+      <button
+        type="button"
+        class="delete-button"
+        [disabled]="loading"
+        title="删除会话"
+        (click)="delete(session.id, $event)">
+        ×
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

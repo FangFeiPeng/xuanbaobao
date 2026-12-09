@@ -1,0 +1,110 @@
+<div class="app-layout">
+
+    <!-- 左侧会话列表 -->
+    <aside class="sidebar">
+
+        <app-chat-sidebar [sessions]="sessions" [currentSessionId]="currentSessionId" [loading]="loading"
+            (newSession)="createSession()" (sessionSelected)="selectSession($event)"
+            (sessionDeleted)="deleteSession($event)">
+        </app-chat-sidebar>
+
+    </aside>
+
+    <!-- 主聊天区域 -->
+    <main class="main-content">
+
+        <!-- 顶部导航 -->
+        <header class="topbar">
+
+            <div class="page-title">
+                <h3>轩</h3>
+                <span>你的私人 AI 助手</span>
+            </div>
+
+            <app-model-selector [providers]="providers" [selectedProvider]="selectedProvider"
+                [selectedModel]="selectedModel" [disabled]="loading" (providerChanged)="changeProvider($event)"
+                (modelChanged)="selectedModel = $event">
+            </app-model-selector>
+
+        </header>
+
+        <!-- 聊天消息窗口 -->
+        <app-chat-window [messages]="messages" [streaming]="streaming" [loading]="loading">
+        </app-chat-window>
+
+        <!-- 底部输入区域 -->
+        <div class="input-area">
+
+            <!-- 错误提示 -->
+            <div class="error-message" *ngIf="errorMessage">
+                {{ errorMessage }}
+            </div>
+
+            <div class="input-box">
+
+                <!-- 文件上传 -->
+                <div class="attachment-toolbar">
+
+                    <app-file-upload [disabled]="loading" (fileUploaded)="onFileUploaded($event)">
+                    </app-file-upload>
+
+                </div>
+
+                <!-- 已上传文件 -->
+                <div class="uploaded-file" *ngIf="uploadedFile">
+
+
+
+                    <div class="file-info">
+
+                        <strong>
+                            {{ uploadedFile.fileName }}
+                        </strong>
+
+                        <span>
+                            {{ formatFileSize(uploadedFile.fileSize) }}
+                        </span>
+
+                    </div>
+
+                    <div class="file-actions">
+
+                        <button type="button" (click)="toggleFilePreview()">
+                            {{ showFilePreview ? '收起预览' : '预览文件' }}
+                        </button>
+
+                        <button type="button" (click)="removeUploadedFile()">
+                            移除文件
+                        </button>
+
+                    </div>
+                    <div class="file-analysis-hint">
+                        文件已添加，请输入你的问题。
+                        发送前需要确认是否将文件内容提供给 AI 分析。
+                    </div>
+                </div>
+
+                <!-- 文件内容预览 -->
+                <div class="file-preview" *ngIf="uploadedFile && showFilePreview">
+
+                    <pre>{{ uploadedFile.content }}</pre>
+
+                </div>
+
+                <!-- 聊天输入组件 -->
+                <app-chat-input [loading]="loading" [streaming]="streaming" [disabled]="!selectedModel"
+                    (messageSent)="onMessageSent($event)" (stopRequested)="stopGeneration()">
+                </app-chat-input>
+
+            </div>
+
+            <!-- 底部说明 -->
+            <div class="footer-text">
+                轩 · AI 生成的内容可能存在错误，请核实重要信息
+            </div>
+
+        </div>
+
+    </main>
+
+</div>

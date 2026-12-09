@@ -1,0 +1,29 @@
+<div class="model-selector">
+
+  <select
+    [ngModel]="selectedProvider"
+    [disabled]="disabled"
+    (ngModelChange)="onProviderChange($event)">
+
+    <option
+      *ngFor="let provider of providers"
+      [value]="provider.id">
+      {{ provider.name }}
+    </option>
+
+  </select>
+
+  <select
+    [ngModel]="selectedModel"
+    [disabled]="disabled"
+    (ngModelChange)="onModelChange($event)">
+
+    <option
+      *ngFor="let model of availableModels"
+      [value]="model">
+      {{ model }}
+    </option>
+
+  </select>
+
+</div>
