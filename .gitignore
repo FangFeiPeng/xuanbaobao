@@ -1,0 +1,41 @@
+# Visual Studio
+.vs/
+**/bin/
+**/obj/
+*.user
+*.suo
+
+# Angular
+**/node_modules/
+**/dist/
+**/.angular/
+**/coverage/
+
+# SQLite
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Secrets
+secrets.json
+.env
+.env.*
+*.pfx
+*.p12
+*.pem
+*.key
+
+# Logs
+*.log
+npm-debug.log*
+
+# Runtime
+Runtime/
+
+# Temporary files
+*.tmp
+*.bak
+stream-test.json
+appsettings.Development.json
