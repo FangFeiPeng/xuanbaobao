@@ -3,7 +3,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { ChatService } from '../../../services/chat.service';
 import { ChatHistoryService } from '../../../core/services/chat-history.service';
-import { ChatMessage } from '../../../core/models/chat-message.model';
+import { ChatMessage, ChatMessageStatus } from '../../../core/models/chat-message.model';
 import { ChatSession } from '../../../core/models/chat-session.model';
 import { ChatSessionFacade } from './chat-session.facade';
 export type ChatSendResult =
@@ -50,9 +50,10 @@ export class ChatFacade {
 
         let session = this.sessionFacade.currentSession;
         let assistantMessage: ChatMessage | undefined;
-        let userSaved = false;
-        let assistantSaved = false;
 
+
+        let userMessage: ChatMessage | undefined;
+        
         try {
 
             if (!session) {
@@ -66,19 +67,22 @@ export class ChatFacade {
             const currentSession = session;
             const sessionId = currentSession.id;
 
-            const userMessage: ChatMessage = {
+            userMessage = {
                 role: 'user',
-                content: text
+                content: text,
+                status: 'Pending'
             };
 
-            await firstValueFrom(
+            const savedUser = await firstValueFrom(
                 this.historyService.saveMessage(
                     sessionId,
                     userMessage
                 )
             );
 
-            userSaved = true;
+            userMessage.id = savedUser.messageId;
+
+
             currentSession.messages.push(userMessage);
 
             if (currentSession.title === '新对话') {
@@ -115,7 +119,8 @@ export class ChatFacade {
 
             assistantMessage = {
                 role: 'assistant',
-                content: ''
+                content: '',
+                status: 'Pending'
             };
 
             currentSession.messages.push(assistantMessage);
@@ -131,16 +136,34 @@ export class ChatFacade {
                 },
                 controller.signal
             );
-
+            
+            currentAssistant.status = 'Completed';
+            
             if (currentAssistant.content.trim()) {
-                await firstValueFrom(
+
+                const savedAssistant = await firstValueFrom(
                     this.historyService.saveMessage(
-                        sessionId,
-                        currentAssistant
+                        session.id,
+                        assistantMessage
                     )
                 );
 
-                assistantSaved = true;
+                assistantMessage.id = savedAssistant.messageId;
+
+
+
+                if (userMessage.id !== undefined) {
+                    await firstValueFrom(
+                        this.historyService.updateMessageStatus(
+                            sessionId,
+                            userMessage.id,
+                            'Completed'
+                        )
+                    );
+
+                    userMessage.status = 'Completed';
+                }
+
             } else {
                 currentSession.messages =
                     currentSession.messages.filter(
@@ -148,47 +171,71 @@ export class ChatFacade {
                     );
             }
 
+            return 'completed';
+
         } catch (error: any) {
 
             const cancelled =
                 controller.signal.aborted ||
                 error?.name === 'AbortError';
+            const finalStatus: ChatMessageStatus =
+                cancelled ? 'Cancelled' : 'Failed';
 
             this.errorMessage = cancelled
                 ? '已停止生成'
                 : error?.message ?? 'AI 回答失败';
 
             if (session && assistantMessage) {
+                assistantMessage.status = finalStatus;
 
-                if (assistantMessage.content.trim()) {
+                
+                if (assistantMessage.content.trim() && !assistantMessage.id) {
+                    try {
+                        const savedAssistant = await firstValueFrom(
+                            this.historyService.saveMessage(
+                                session.id,
+                                assistantMessage
+                            )
+                        );
+                        
+                        assistantMessage.id = savedAssistant.messageId;
 
-                    if (!assistantSaved) {
-                        try {
-                            await firstValueFrom(
-                                this.historyService.saveMessage(
-                                    session.id,
-                                    assistantMessage
-                                )
-                            );
-
-                            assistantSaved = true;
-
-                        } catch (saveError) {
-                            console.error('Save answer failed', saveError);
-                            this.errorMessage += '，回答未能保存';
+                        if (userMessage && userMessage.id !== undefined) {
+                            try {
+                                await firstValueFrom(
+                                    this.historyService.updateMessageStatus(
+                                        session.id,
+                                        userMessage.id,
+                                        finalStatus
+                                    )
+                                );
+                                userMessage.status = finalStatus;
+                            } catch (updateError) {
+                                console.error('Update user message status failed', updateError);
+                            }
                         }
+
+                    } catch (saveError) {
+                        console.error('Save answer failed', saveError);
+                        this.errorMessage += '，回答未能保存';
                     }
 
-                } else {
+
+                } else if (!assistantMessage.content.trim()) {
                     session.messages = session.messages.filter(
                         message => message !== assistantMessage
                     );
                 }
             }
 
-            if (!userSaved) {
+
+            if (userMessage && !userMessage.id && session) {
+                session.messages = session.messages.filter(
+                    message => message !== userMessage
+                );
                 this.errorMessage += '，用户消息未保存';
             }
+            
             return cancelled ? 'cancelled' : 'failed';
 
         } finally {
@@ -196,7 +243,157 @@ export class ChatFacade {
             this.streaming = false;
             this.streamController = undefined;
         }
-        return 'completed';
+
+    }
+
+    async retryLastResponse(): Promise<ChatSendResult> {
+
+        if (this.loading) {
+            return 'failed';
+        }
+
+        const session = this.sessionFacade.currentSession;
+
+        if (!session || session.messages.length === 0) {
+            this.errorMessage = '没有可以重新生成的消息';
+            return 'failed';
+        }
+
+        const lastMessage =
+            session.messages[session.messages.length - 1];
+
+        if (lastMessage.role !== 'user') {
+            this.errorMessage = '当前会话没有等待回答的问题';
+            return 'failed';
+        }
+
+        this.loading = true;
+        this.streaming = true;
+        this.errorMessage = '';
+
+        const controller = new AbortController();
+        this.streamController = controller;
+
+        const assistantMessage: ChatMessage = {
+            role: 'assistant',
+
+            content: '',
+            status: 'Pending'
+        };
+
+        const requestMessages = [...session.messages];
+
+        session.messages.push(assistantMessage);
+
+
+
+        try {
+
+            await this.chatService.streamMessage(
+                session.provider,
+                session.model,
+                requestMessages,
+                chunk => {
+                    assistantMessage.content += chunk;
+                },
+                controller.signal
+            );
+
+            assistantMessage.status = 'Completed';
+
+            if (!assistantMessage.content.trim()) {
+                throw new Error('AI 没有返回回答内容');
+            }
+
+            const savedAssistant = await firstValueFrom(
+                this.historyService.saveMessage(
+                    session.id,
+                    assistantMessage
+                )
+            );
+
+
+            assistantMessage.id = savedAssistant.messageId;
+
+            if (lastMessage.id !== undefined) {
+                await firstValueFrom(
+                    this.historyService.updateMessageStatus(
+                        session.id,
+                        lastMessage.id,
+                        'Completed'
+                    )
+                );
+                lastMessage.status = 'Completed';
+            }
+
+            return 'completed';
+
+        } catch (error: any) {
+
+            const cancelled =
+                controller.signal.aborted ||
+                error?.name === 'AbortError';
+
+            const finalStatus: ChatMessageStatus =
+                cancelled ? 'Cancelled' : 'Failed';
+
+            assistantMessage.status = finalStatus;
+
+            this.errorMessage = cancelled
+                ? '已停止生成'
+                : error?.message ?? '重新生成失败';
+
+            if (assistantMessage.content.trim()) {
+
+                try {
+
+                    const savedAssistant = await firstValueFrom(
+                        this.historyService.saveMessage(
+                            session.id,
+                            assistantMessage
+                        )
+                    );
+
+
+                    assistantMessage.id = savedAssistant.messageId;
+
+                    if (lastMessage.id !== undefined) {
+                        try {
+                            await firstValueFrom(
+                                this.historyService.updateMessageStatus(
+                                    session.id,
+                                    lastMessage.id,
+                                    finalStatus
+                                )
+                            );
+                            lastMessage.status = finalStatus;
+                        } catch (updateError) {
+                            console.error('Update user message status failed', updateError);
+                        }
+                    }
+
+                } catch (saveError) {
+                    console.error('Save retry response failed', saveError);
+                    this.errorMessage += '，部分回答未保存';
+                    
+                    session.messages = session.messages.filter(
+                        message => message !== assistantMessage
+                    );
+                }
+
+            } else {
+                session.messages = session.messages.filter(
+                    message => message !== assistantMessage
+                );
+            }
+
+            return cancelled ? 'cancelled' : 'failed';
+
+        } finally {
+            this.loading = false;
+            this.streaming = false;
+            this.streamController = undefined;
+        }
     }
 
     stopGeneration(): void {
