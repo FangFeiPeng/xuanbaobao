@@ -1,11 +1,6 @@
-<section
-  class="chat-area"
-  #chatArea
-  (scroll)="onChatScroll()">
+<section class="chat-area" #chatArea (scroll)="onChatScroll()">
 
-  <div
-    class="welcome"
-    *ngIf="messages.length === 0">
+  <div class="welcome" *ngIf="messages.length === 0">
 
     <h1>轩宝宝</h1>
     <p>有什么能帮到你的?</p>
@@ -13,11 +8,7 @@
   </div>
 
   <div class="messages">
-
-    <div
-      class="message"
-      *ngFor="let message of messages"
-      [class.user]="message.role === 'user'"
+    <div class="message" *ngFor="let message of messages" [class.user]="message.role === 'user'"
       [class.assistant]="message.role === 'assistant'">
 
       <div class="avatar">
@@ -28,24 +19,16 @@
 
         <div class="message-content">
 
-          <div
-            *ngIf="isStreamingMessage(message)"
-            class="streaming-text">
+          <div *ngIf="isStreamingMessage(message)" class="streaming-text">
             {{ message.content }}
           </div>
 
-          <app-markdown-viewer
-            *ngIf="!isStreamingMessage(message)"
-            [content]="message.content">
+          <app-markdown-viewer *ngIf="!isStreamingMessage(message)" [content]="message.content">
           </app-markdown-viewer>
 
         </div>
 
-        <button
-          *ngIf="message.role === 'assistant'"
-          type="button"
-          class="copy-button"
-          (click)="copyMessage(message)">
+        <button *ngIf="message.role === 'assistant'" type="button" class="copy-button" (click)="copyMessage(message)">
 
           {{ copiedMessage === message ? 'Copied' : '复制' }}
 
@@ -60,14 +43,16 @@
     </div>
 
   </div>
+  <div class="retry-area" *ngIf="canRetry && !streaming">
 
+    <button type="button" class="retry-button" (click)="retry()">
+      重新生成回答
+    </button>
+
+  </div>
 </section>
 
-<button
-  *ngIf="showScrollToBottom"
-  type="button"
-  class="scroll-bottom-button"
-  (click)="scrollToBottom()">
+<button *ngIf="showScrollToBottom" type="button" class="scroll-bottom-button" (click)="scrollToBottom()">
 
   滚动至底部
 

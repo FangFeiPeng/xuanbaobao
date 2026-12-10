@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-
-import { ChatMessage } from '../models/chat-message.model';
+import { ChatMessage, ChatMessageStatus } from '../models/chat-message.model';
 import { ChatSession } from '../models/chat-session.model';
 
 import {
@@ -18,7 +17,7 @@ export class ChatHistoryService {
   private readonly apiUrl =
     'https://localhost:7081/api/history';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   getSessions(): Observable<ChatSession[]> {
     return this.http.get<ChatSession[]>(
@@ -54,9 +53,15 @@ export class ChatHistoryService {
   saveMessage(
     sessionId: string,
     message: ChatMessage
-  ): Observable<OperationResponse> {
+  ): Observable<{
+    success: boolean;
+    messageId: number;
+  }> {
 
-    return this.http.post<OperationResponse>(
+    return this.http.post<{
+      success: boolean;
+      messageId: number;
+    }>(
       `${this.apiUrl}/sessions/${encodeURIComponent(sessionId)}/messages`,
       message
     );
@@ -81,6 +86,25 @@ export class ChatHistoryService {
     >(
       `${this.apiUrl}/sessions/${encodeURIComponent(sessionId)}/title`,
       { title }
+    );
+  }
+  updateMessageStatus(
+    sessionId: string,
+    messageId: number,
+    status: ChatMessageStatus
+  ): Observable<{
+    success: boolean;
+    messageId: number;
+    status: string;
+  }> {
+
+    return this.http.put<{
+      success: boolean;
+      messageId: number;
+      status: string;
+    }>(
+      `${this.apiUrl}/sessions/${encodeURIComponent(sessionId)}/messages/${messageId}/status`,
+      { status }
     );
   }
 }

@@ -50,7 +50,28 @@ export class ChatPageComponent implements OnInit {
   }
 
   // State getters
+  get canRetry(): boolean {
+    if (this.loading) {
+      return false;
+    }
 
+    const messages = this.currentSession?.messages;
+
+    if (!messages || messages.length === 0) {
+      return false;
+    }
+
+    const lastMessage = messages[messages.length - 1];
+
+    if (lastMessage.role === 'user') {
+      return true;
+    }
+
+    return (
+      lastMessage.role === 'assistant' &&
+      !!this.chatFacade.errorMessage
+    );
+  }
   get loading(): boolean {
     return (
       this.chatFacade.loading ||
@@ -229,35 +250,35 @@ export class ChatPageComponent implements OnInit {
 
   // Chat management
 
-async onMessageSent(text: string): Promise<void> {
+  async onMessageSent(text: string): Promise<void> {
 
-  if (this.loading) {
-    return;
+    if (this.loading) {
+      return;
+    }
+
+    if (this.uploadedFile) {
+      await this.analyzeUploadedFile(text);
+      return;
+    }
+
+    if (!this.selectedProvider || !this.selectedModel) {
+      this.errorMessage = '请先选择 AI 模型';
+      return;
+    }
+
+    this.chatInput?.clearMessage();
+
+    const result: ChatSendResult =
+      await this.chatFacade.sendMessage(
+        text,
+        this.selectedProvider,
+        this.selectedModel
+      );
+
+    if (result === 'failed') {
+      this.chatInput?.setMessage(text);
+    }
   }
-
-  if (this.uploadedFile) {
-    await this.analyzeUploadedFile(text);
-    return;
-  }
-
-  if (!this.selectedProvider || !this.selectedModel) {
-    this.errorMessage = '请先选择 AI 模型';
-    return;
-  }
-
-  this.chatInput?.clearMessage();
-
-  const result: ChatSendResult =
-    await this.chatFacade.sendMessage(
-      text,
-      this.selectedProvider,
-      this.selectedModel
-    );
-
-  if (result === 'failed') {
-    this.chatInput?.setMessage(text);
-  }
-}
 
 
   stopGeneration(): void {
@@ -266,53 +287,60 @@ async onMessageSent(text: string): Promise<void> {
 
   // File analysis
 
-async analyzeUploadedFile(
-  question: string
-): Promise<void> {
+  async analyzeUploadedFile(
+    question: string
+  ): Promise<void> {
 
-  const file = this.uploadedFile;
+    const file = this.uploadedFile;
 
-  if (!file || this.loading) {
-    return;
+    if (!file || this.loading) {
+      return;
+    }
+
+    if (!this.selectedProvider || !this.selectedModel) {
+      this.errorMessage = '请先选择 AI 模型';
+      return;
+    }
+
+    const validationError =
+      this.fileAnalysisService.validateFile(file);
+
+    if (validationError) {
+      this.errorMessage = validationError;
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `确定将文件 "${file.fileName}" 的内容发送给当前 AI 服务进行分析吗？`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    const prompt = this.fileAnalysisService.buildPrompt(
+      file,
+      question
+    );
+
+    this.chatInput?.clearMessage();
+
+    const result = await this.chatFacade.sendMessage(
+      question,
+      this.selectedProvider,
+      this.selectedModel,
+      prompt
+    );
+
+    if (result === 'failed') {
+      this.chatInput?.setMessage(question);
+    }
   }
+  async retryLastResponse(): Promise<void> {
+    if (this.loading) {
+      return;
+    }
 
-  if (!this.selectedProvider || !this.selectedModel) {
-    this.errorMessage = '请先选择 AI 模型';
-    return;
+    await this.chatFacade.retryLastResponse();
   }
-
-  const validationError =
-    this.fileAnalysisService.validateFile(file);
-
-  if (validationError) {
-    this.errorMessage = validationError;
-    return;
-  }
-
-  const confirmed = window.confirm(
-    `确定将文件 "${file.fileName}" 的内容发送给当前 AI 服务进行分析吗？`
-  );
-
-  if (!confirmed) {
-    return;
-  }
-
-  const prompt = this.fileAnalysisService.buildPrompt(
-    file,
-    question
-  );
-
-  this.chatInput?.clearMessage();
-
-  const result = await this.chatFacade.sendMessage(
-    question,
-    this.selectedProvider,
-    this.selectedModel,
-    prompt
-  );
-
-  if (result === 'failed') {
-    this.chatInput?.setMessage(question);
-  }
-}
 }

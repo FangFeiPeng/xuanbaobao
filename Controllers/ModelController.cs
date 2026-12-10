@@ -1,45 +1,40 @@
 using Microsoft.AspNetCore.Mvc;
+using XuanBaoAI.Api.Services.AI;
 
-namespace XuanBaoAI.Api.Controllers
+namespace XuanBaoAI.Api.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class ModelController : ControllerBase
 {
-    [ApiController]
-    [Route("api/[controller]")]
-    public class ModelController : ControllerBase
+    private readonly AIProviderConfigService _configService;
+
+    public ModelController(
+        AIProviderConfigService configService)
     {
-        private readonly IConfiguration _configuration;
+        _configService = configService;
+    }
 
-        public ModelController(
-            IConfiguration configuration)
-        {
-            _configuration = configuration;
-        }
-
-        [HttpGet]
-        public IActionResult GetModels()
-        {
-            var providersSection =
-                _configuration.GetSection("AI:Providers");
-
-            var providers = providersSection
-                .GetChildren()
-                .Where(p => p.GetValue<bool>("Enabled"))
-                .Select(p => new
-                {
-                    id = p.Key,
-                    name = p["Name"],
-                    defaultModel = p["DefaultModel"],
-                    models = p.GetSection("Models")
-                        .Get<string[]>() ?? Array.Empty<string>()
-                })
-                .ToList();
-
-            return Ok(new
+    [HttpGet]
+    public IActionResult GetModels()
+    {
+        var providers = _configService
+            .GetEnabledProviders()
+            .Select(p => new
             {
-                defaultProvider =
-                    _configuration["AI:DefaultProvider"],
+                id = p.Id,
+                name = p.Name,
+                defaultModel = p.DefaultModel,
+                models = p.Models
+            })
+            .ToList();
 
-                providers
-            });
-        }
+        return Ok(new
+        {
+            defaultProvider =
+                _configService.GetDefaultProvider(),
+
+            providers
+        });
     }
 }

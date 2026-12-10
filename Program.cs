@@ -1,28 +1,32 @@
 using XuanBaoAI.Api.Interfaces;
-using XuanBaoAI.Api.Services;
-
-
+using XuanBaoAI.Api.Services.AI;
+using XuanBaoAI.Api.Services.Chat;
+using XuanBaoAI.Api.Services.Files;
 var builder = WebApplication.CreateBuilder(args);
-// 注册 SQLite 聊天历史服务
-builder.Services.AddSingleton<ChatHistoryService>();
 
+// Controllers
+builder.Services.AddControllers();
+
+// Swagger
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+builder.Services.AddScoped<TextFileService>();
+// CORS
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AngularDev", policy =>
     {
-        policy.WithOrigins("http://localhost:4200")
-              .AllowAnyHeader()
-              .AllowAnyMethod();
+        policy
+            .WithOrigins("http://localhost:4200")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
     });
 });
-// 注册控制器
-builder.Services.AddControllers();
 
-// 注册 OpenAPI
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+// AI provider configuration
+builder.Services.AddSingleton<AIProviderConfigService>();
 
-// 注册 DeepSeek AI 服务
+// Standard AI chat
 builder.Services.AddHttpClient<
     IAIService,
     OpenAICompatibleService>(
@@ -30,31 +34,44 @@ builder.Services.AddHttpClient<
     {
         client.Timeout = TimeSpan.FromMinutes(3);
     });
-// 流式 AI HTTP 客户端
+
+// Streaming HTTP client
 builder.Services.AddHttpClient("AIStream", client =>
 {
     client.Timeout = Timeout.InfiniteTimeSpan;
 });
+
+// Streaming AI service
+builder.Services.AddTransient<AIStreamService>();
+
+// SQLite chat history
+builder.Services.AddSingleton<ChatHistoryService>();
+
 var app = builder.Build();
-// 启动时初始化 SQLite 数据库
+
+// Initialize SQLite database
 using (var scope = app.Services.CreateScope())
 {
-    var historyService =
-        scope.ServiceProvider
-            .GetRequiredService<ChatHistoryService>();
+    var historyService = scope.ServiceProvider
+        .GetRequiredService<ChatHistoryService>();
 
     historyService.InitializeDatabase();
 }
-app.UseCors("AngularDev");
-// 开发环境
+
+// Swagger
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
+// HTTPS
 app.UseHttpsRedirection();
 
+// CORS
+app.UseCors("AngularDev");
+
+// Controllers
 app.MapControllers();
 
 app.Run();

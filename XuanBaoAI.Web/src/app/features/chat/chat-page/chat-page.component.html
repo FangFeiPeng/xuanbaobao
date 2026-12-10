@@ -17,7 +17,7 @@
         <header class="topbar">
 
             <div class="page-title">
-                <h3>轩</h3>
+                <h3>轩宝宝</h3>
                 <span>你的私人 AI 助手</span>
             </div>
 
@@ -29,7 +29,8 @@
         </header>
 
         <!-- 聊天消息窗口 -->
-        <app-chat-window [messages]="messages" [streaming]="streaming" [loading]="loading">
+        <app-chat-window [messages]="messages" [streaming]="streaming" [loading]="loading" [canRetry]="canRetry"
+            (retryRequested)="retryLastResponse()">
         </app-chat-window>
 
         <!-- 底部输入区域 -->

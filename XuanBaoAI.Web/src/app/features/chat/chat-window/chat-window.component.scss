@@ -99,3 +99,27 @@
   color: #2563eb;
   cursor: pointer;
 }
+.retry-area {
+  max-width: 850px;
+  margin: 15px auto;
+  text-align: center;
+}
+
+.retry-button {
+  padding: 9px 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #2563eb;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.retry-button:hover {
+  background: #eff6ff;
+}
+
+.retry-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

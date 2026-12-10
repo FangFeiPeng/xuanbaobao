@@ -2,6 +2,8 @@ import {
   Component,
   Input,
   ViewChild,
+  EventEmitter,
+  Output,
   ElementRef,
   AfterViewChecked
 } from '@angular/core';
@@ -18,7 +20,8 @@ export class ChatWindowComponent implements AfterViewChecked {
   @Input() messages: ChatMessage[] = [];
   @Input() streaming = false;
   @Input() loading = false;
-
+  @Input() canRetry = false;
+  @Output() retryRequested = new EventEmitter<void>();
   @ViewChild('chatArea')
   chatArea?: ElementRef<HTMLElement>;
 
@@ -105,4 +108,7 @@ export class ChatWindowComponent implements AfterViewChecked {
       console.error('Copy failed', error);
     }
   }
+  retry(): void {
+  this.retryRequested.emit();
+}
 }
