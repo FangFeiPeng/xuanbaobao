@@ -1,0 +1,95 @@
+.pet-container {
+  position: fixed;
+  right: 30px;
+  bottom: 30px;
+  width: 150px;
+  height: 180px;
+  z-index: 9999;
+  cursor: pointer;
+  user-select: none;
+  animation: floating 3s ease-in-out infinite;
+}
+
+.pet-body {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  background: #ffd6e7;
+  border-radius: 50%;
+  border: 3px solid #e89ab5;
+}
+
+.pet-ears {
+  position: absolute;
+  top: -30px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+
+.ear {
+  width: 40px;
+  height: 65px;
+  background: #ffd6e7;
+  border: 3px solid #e89ab5;
+  border-radius: 50% 50% 20% 20%;
+}
+
+.pet-face {
+  position: absolute;
+  top: 55px;
+  width: 100%;
+}
+
+.eyes {
+  display: flex;
+  justify-content: space-evenly;
+}
+
+.eye {
+  width: 12px;
+  height: 18px;
+  background: #333;
+  border-radius: 50%;
+  animation: blink 5s infinite;
+}
+
+.mouth {
+  width: 18px;
+  height: 9px;
+  border-bottom: 3px solid #333;
+  border-radius: 50%;
+  margin: 15px auto;
+}
+
+.pet-shadow {
+  width: 100px;
+  height: 12px;
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 50%;
+  margin: 15px auto;
+}
+
+.pet-container[data-emotion='happy'] .mouth {
+  width: 25px;
+  height: 15px;
+}
+
+.pet-container[data-action='talking'] .mouth {
+  animation: talking 0.3s infinite alternate;
+}
+
+@keyframes floating {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes blink {
+  0%, 45%, 50%, 100% { transform: scaleY(1); }
+  47% { transform: scaleY(0.1); }
+}
+
+@keyframes talking {
+  from { height: 5px; }
+  to { height: 18px; }
+}

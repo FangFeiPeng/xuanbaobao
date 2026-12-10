@@ -1,0 +1,25 @@
+<div
+  class="pet-container"
+  *ngIf="state.visible"
+  [attr.data-emotion]="state.emotion"
+  [attr.data-action]="state.action"
+  (click)="onPetClick()"
+>
+  <div class="pet-body">
+    <div class="pet-ears">
+      <span class="ear left"></span>
+      <span class="ear right"></span>
+    </div>
+
+    <div class="pet-face">
+      <div class="eyes">
+        <span class="eye"></span>
+        <span class="eye"></span>
+      </div>
+
+      <div class="mouth"></div>
+    </div>
+  </div>
+
+  <div class="pet-shadow"></div>
+</div>

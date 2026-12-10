@@ -9,7 +9,7 @@ import {
 import { firstValueFrom } from 'rxjs';
 
 import { ChatService } from '../../../services/chat.service';
-
+import { PetAvatarComponent } from '../../pet/components/pet-avatar/pet-avatar.component';
 import { ChatMessage } from '../../../core/models/chat-message.model';
 import { ChatSession } from '../../../core/models/chat-session.model';
 import { AIProvider } from '../../../core/models/ai-provider.model';

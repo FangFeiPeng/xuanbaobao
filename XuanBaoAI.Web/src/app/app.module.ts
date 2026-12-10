@@ -11,6 +11,7 @@ import { ChatSidebarComponent } from './features/chat/chat-sidebar/chat-sidebar.
 import { ChatWindowComponent } from './features/chat/chat-window/chat-window.component';
 import { ChatPageComponent } from './features/chat/chat-page/chat-page.component';
 import { FileUploadComponent } from './features/files/file-upload/file-upload.component';
+import { PetAvatarComponent } from './features/pet/components/pet-avatar/pet-avatar.component';
 
 @NgModule({
   declarations: [
@@ -27,7 +28,8 @@ import { FileUploadComponent } from './features/files/file-upload/file-upload.co
     BrowserModule,
     AppRoutingModule,
     HttpClientModule,
-    FormsModule
+    FormsModule,
+    PetAvatarComponent 
   ],
   providers: [],
   bootstrap: [AppComponent]
