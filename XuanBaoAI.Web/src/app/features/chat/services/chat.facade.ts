@@ -6,6 +6,7 @@ import { ChatHistoryService } from '../../../core/services/chat-history.service'
 import { ChatMessage, ChatMessageStatus } from '../../../core/models/chat-message.model';
 import { ChatSession } from '../../../core/models/chat-session.model';
 import { ChatSessionFacade } from './chat-session.facade';
+import { PetChatBridgeService } from '../../pet/services/pet-chat-bridge.service';
 export type ChatSendResult =
     | 'completed'
     | 'cancelled'
@@ -24,7 +25,8 @@ export class ChatFacade {
     constructor(
         private chatService: ChatService,
         private historyService: ChatHistoryService,
-        private sessionFacade: ChatSessionFacade
+        private sessionFacade: ChatSessionFacade,
+        private petChat: PetChatBridgeService
     ) { }
 
     async sendMessage(
@@ -42,6 +44,7 @@ export class ChatFacade {
 
 
         this.loading = true;
+        this.petChat.start();
         this.streaming = true;
         this.errorMessage = '';
 
@@ -133,6 +136,7 @@ export class ChatFacade {
                 requestMessages,
                 chunk => {
                     currentAssistant.content += chunk;
+                    this.petChat.onChunk(chunk);
                 },
                 controller.signal
             );
@@ -171,6 +175,7 @@ export class ChatFacade {
                     );
             }
 
+            this.petChat.finish('completed');
             return 'completed';
 
         } catch (error: any) {
@@ -236,6 +241,7 @@ export class ChatFacade {
                 this.errorMessage += '，用户消息未保存';
             }
             
+            this.petChat.finish(cancelled ? 'cancelled' : 'failed');
             return cancelled ? 'cancelled' : 'failed';
 
         } finally {
@@ -268,6 +274,7 @@ export class ChatFacade {
         }
 
         this.loading = true;
+        this.petChat.start();
         this.streaming = true;
         this.errorMessage = '';
 
@@ -295,6 +302,7 @@ export class ChatFacade {
                 requestMessages,
                 chunk => {
                     assistantMessage.content += chunk;
+                    this.petChat.onChunk(chunk);
                 },
                 controller.signal
             );
@@ -326,6 +334,7 @@ export class ChatFacade {
                 lastMessage.status = 'Completed';
             }
 
+            this.petChat.finish('completed');
             return 'completed';
 
         } catch (error: any) {
@@ -387,6 +396,7 @@ export class ChatFacade {
                 );
             }
 
+            this.petChat.finish(cancelled ? 'cancelled' : 'failed');
             return cancelled ? 'cancelled' : 'failed';
 
         } finally {

@@ -93,3 +93,145 @@
   from { height: 5px; }
   to { height: 18px; }
 }
+/* Visual feedback for the existing pet state machine. */
+.pet-container[data-action='thinking'] .pet-body {
+  animation: pet-think 1.1s ease-in-out infinite;
+}
+.pet-container[data-action='thinking'] .eyes {
+  transform: translateY(-5px);
+}
+.pet-container[data-emotion='thinking'] .mouth {
+  width: 10px;
+  height: 10px;
+  border: 2px solid #333;
+  border-radius: 50%;
+}
+.pet-container[data-emotion='sad'] .mouth {
+  width: 22px;
+  height: 12px;
+  border-bottom: 0;
+  border-top: 3px solid #333;
+  border-radius: 50% 50% 0 0;
+  transform: translateY(7px);
+}
+.pet-container[data-emotion='sad'] .eye {
+  transform: scaleY(.65);
+  animation: none;
+}
+.pet-container[data-action='talking'] .pet-body {
+  animation: pet-speak .45s ease-in-out infinite alternate;
+}
+@keyframes pet-think {
+  0%,100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(5deg) translateY(-4px); }
+}
+@keyframes pet-speak {
+  from { transform: scale(1); }
+  to { transform: scale(1.035); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pet-container, .pet-container *, .pet-container[data-action] .pet-body { animation: none !important; }
+}
+
+
+/* Autonomous behaviors: a short hop, and a resting pose. */
+.pet-container[data-action='playing'] .pet-body {
+  animation: pet-hop .55s ease-in-out 2;
+}
+.pet-container[data-action='sleeping'] .pet-body {
+  animation: pet-breathe 2.5s ease-in-out infinite;
+}
+.pet-container[data-action='sleeping'] .eye {
+  height: 3px;
+  border-radius: 50%;
+  animation: none;
+}
+.pet-container[data-action='sleeping'] .mouth { width: 12px; }
+@keyframes pet-hop {
+  0%,100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-17px) rotate(5deg); }
+}
+@keyframes pet-breathe {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
+
+
+/* Harness-inspired compact floating companion, independent of chat UI. */
+.pet-container { right: auto; bottom: auto; touch-action: none; }
+.pet-status {
+  position: absolute; top: -48px; left: -25px; width: 200px;
+  box-sizing: border-box; padding: 8px 12px; text-align: center;
+  border-radius: 14px; background: rgba(22,33,58,.91); color: white;
+  font-size: 12px; box-shadow: 0 5px 20px rgba(0,0,0,.16);
+  pointer-events: none;
+}
+.pet-skin-toggle {
+  position: absolute; top: -13px; right: -10px; z-index: 3;
+  border: 0; border-radius: 50%; width: 28px; height: 28px;
+  background: #fff; color: #235b7a; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,.2);
+}
+.pet-container.fish-skin .pet-body {
+  background: linear-gradient(135deg,#b3f1ff,#56c4e7 72%,#299ac8);
+  border-color: #338cbd; border-radius: 55% 55% 48% 48%;
+}
+.pet-container.fish-skin .ear {
+  background: #7bd6ed; border-color: #338cbd;
+  width: 42px; height: 46px; border-radius: 12% 80% 10% 80%;
+  transform: rotate(-28deg);
+}
+.pet-container.fish-skin .ear.right { transform: rotate(28deg) scaleX(-1); }
+.pet-container.fish-skin .mouth { border-color: #235b7a; }
+.pet-container.fish-skin .eye { background: #16455b; }
+
+/* Original neutral black-haired placeholder, replaceable with custom PNG. */
+.pet-container .pet-body {
+  background: #ffe7d7;
+  border: 3px solid #bd9b92;
+  overflow: visible;
+}
+.pet-container .pet-ears { display: none; }
+.pet-hair {
+  position: absolute; z-index: 1; left: -5px; top: -20px;
+  width: 146px; height: 85px;
+  background: linear-gradient(135deg,#34343e,#11121a 75%);
+  border-radius: 70% 70% 25% 25%;
+  pointer-events: none;
+}
+.bang {
+  position: absolute; top: 49px; width: 65px; height: 34px;
+  background: #1b1b25; border-radius: 0 0 85% 25%;
+}
+.bang-left { left: 8px; transform: rotate(9deg); }
+.bang-right { right: 8px; transform: scaleX(-1) rotate(9deg); }
+.pet-face { z-index: 2; }
+.pet-container .eye { background: #2a2934; }
+.pet-container.custom-skin .pet-body { display: none; }
+.pet-custom-image {
+  width: 150px; height: 160px; object-fit: contain;
+  user-select: none; pointer-events: none;
+  filter: drop-shadow(0 5px 6px rgba(0,0,0,.16));
+}
+.pet-container.custom-skin[data-action='talking'] .pet-custom-image {
+  animation: custom-talk .42s ease-in-out infinite alternate;
+}
+.pet-container.custom-skin[data-action='thinking'] .pet-custom-image {
+  animation: custom-think 1.1s ease-in-out infinite alternate;
+}
+.pet-container.custom-skin[data-action='sleeping'] .pet-custom-image {
+  animation: custom-sleep 2.5s ease-in-out infinite alternate;
+}
+.pet-container.custom-skin[data-action='playing'] .pet-custom-image {
+  animation: pet-hop .55s ease-in-out 2;
+}
+@keyframes custom-talk { to { transform: translateY(-3px) scale(1.025); } }
+@keyframes custom-think { to { transform: rotate(4deg); } }
+@keyframes custom-sleep { to { transform: scale(.985); opacity: .85; } }
+@media (prefers-reduced-motion: reduce) {
+  .pet-container .pet-custom-image { animation: none !important; }
+}
+
+.pet-container:has(app-live2d-canvas) { width:240px; height:320px; }
+.pet-container app-live2d-canvas { width:240px; height:320px; }
+.pet-container:has(app-live2d-canvas) .pet-shadow { display:none; }

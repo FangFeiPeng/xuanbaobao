@@ -37,6 +37,38 @@ namespace XuanBaoAI.Api.Services.Chat
             connection.Open();
 
             using var command = connection.CreateCommand();
+            command.CommandText = """
+        CREATE TABLE IF NOT EXISTS ChatSessions
+        (
+            Id TEXT PRIMARY KEY,
+            Title TEXT NOT NULL,
+            Provider TEXT NOT NULL,
+            Model TEXT NOT NULL,
+            CreatedAt TEXT NOT NULL,
+            UpdatedAt TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS ChatMessages
+        (
+            Id INTEGER PRIMARY KEY AUTOINCREMENT,
+            SessionId TEXT NOT NULL,
+            Role TEXT NOT NULL
+                CHECK(Role IN ('user', 'assistant')),
+            Content TEXT NOT NULL,
+            CreatedAt TEXT NOT NULL,
+
+            FOREIGN KEY(SessionId)
+            REFERENCES ChatSessions(Id)
+            ON DELETE CASCADE
+        );
+
+        CREATE INDEX IF NOT EXISTS
+            IX_ChatMessages_SessionId
+        ON ChatMessages(SessionId, Id);
+        """;
+
+            command.ExecuteNonQuery();
+
             // Check whether Status column exists
             using var checkCommand = connection.CreateCommand();
 
@@ -70,37 +102,6 @@ namespace XuanBaoAI.Api.Services.Chat
                 alterCommand.ExecuteNonQuery();
             }
 
-            command.CommandText = """
-        CREATE TABLE IF NOT EXISTS ChatSessions
-        (
-            Id TEXT PRIMARY KEY,
-            Title TEXT NOT NULL,
-            Provider TEXT NOT NULL,
-            Model TEXT NOT NULL,
-            CreatedAt TEXT NOT NULL,
-            UpdatedAt TEXT NOT NULL
-        );
-
-        CREATE TABLE IF NOT EXISTS ChatMessages
-        (
-            Id INTEGER PRIMARY KEY AUTOINCREMENT,
-            SessionId TEXT NOT NULL,
-            Role TEXT NOT NULL
-                CHECK(Role IN ('user', 'assistant')),
-            Content TEXT NOT NULL,
-            CreatedAt TEXT NOT NULL,
-
-            FOREIGN KEY(SessionId)
-            REFERENCES ChatSessions(Id)
-            ON DELETE CASCADE
-        );
-
-        CREATE INDEX IF NOT EXISTS
-            IX_ChatMessages_SessionId
-        ON ChatMessages(SessionId, Id);
-        """;
-
-            command.ExecuteNonQuery();
 
             // 检查旧数据库是否已有 UpdatedAt
             command.CommandText = "PRAGMA table_info(ChatSessions);";

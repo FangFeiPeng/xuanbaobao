@@ -10,7 +10,8 @@ export type PetAction =
   | 'talking'
   | 'listening'
   | 'thinking'
-  | 'sleeping';
+  | 'sleeping'
+  | 'playing';
 
 export interface PetState {
   emotion: PetEmotion;

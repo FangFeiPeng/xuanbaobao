@@ -1,0 +1,7 @@
+XuanBaoAI - customizable pet placeholder
+1. Default is a black-haired CSS placeholder, not a portrait of a real person.
+2. Put a transparent character PNG in XuanBaoAI.Web/src/assets/pet/character.png.
+3. Click the small switch button to toggle between placeholder and custom PNG.
+4. Current interactions: drag, position memory, thinking/talking/sleeping/playing animation.
+5. Real Live2D rigging and face animation require a separately prepared model.
+6. Existing project code retained; run npm run build locally.
