@@ -235,3 +235,16 @@
 .pet-container:has(app-live2d-canvas) { width:240px; height:320px; }
 .pet-container app-live2d-canvas { width:240px; height:320px; }
 .pet-container:has(app-live2d-canvas) .pet-shadow { display:none; }
+
+/* Larger Live2D viewport prevents clipping by the old 150px pet box. */
+.pet-container:has(app-live2d-canvas),
+.pet-container app-live2d-canvas { width: 320px; height: 440px; }
+.pet-container:has(app-live2d-canvas) { animation: none; }
+
+/* Live2D-only mode: remove the old CSS ball and allow the entire model canvas. */
+.pet-container { width:320px !important; height:440px !important; overflow:visible !important; animation:none !important; }
+.pet-container app-live2d-canvas { display:block; width:320px !important; height:440px !important; }
+.pet-container .pet-body, .pet-container .pet-shadow, .pet-container .pet-ears { display:none !important; }
+
+.pet-tts-toggle { position:absolute; z-index:10; right:0; top:0; border:1px solid #a9c2d6; border-radius:18px; background:#fff; padding:5px 8px; cursor:pointer; }
+.pet-tts-toggle:focus-visible { outline:3px solid #2874c7; }

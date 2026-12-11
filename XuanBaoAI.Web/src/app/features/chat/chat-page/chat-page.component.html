@@ -26,7 +26,14 @@
                 (modelChanged)="selectedModel = $event">
             </app-model-selector>
 
-        </header>
+            <div class="tts-controls" style="display:flex;gap:8px;align-items:center;padding:4px 12px">
+             <button type="button" (click)="tts.toggle()">{{ tts.enabled ? '🔊 朗读开启' : '🔇 朗读关闭' }}</button>
+             <button type="button" (click)="tts.stop()">停止朗读</button>
+             <label>语速 <select [value]="tts.rate" (change)="tts.rate = +$any($event.target).value">
+               <option value="0.8">慢</option><option value="1">正常</option><option value="1.2">快</option>
+             </select></label>
+           </div>
+       </header>
 
         <!-- 聊天消息窗口 -->
         <app-chat-window [messages]="messages" [streaming]="streaming" [loading]="loading" [canRetry]="canRetry"

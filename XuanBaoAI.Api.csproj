@@ -16,5 +16,11 @@
     <Folder Include="Controllers\" />
     <Folder Include="Services\Files\" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="XuanBaoAI.DesktopPet\**\*.cs" />
+    <EmbeddedResource Remove="XuanBaoAI.DesktopPet\**\*" />
+    <Content Remove="XuanBaoAI.DesktopPet\**\*" />
+    <None Remove="XuanBaoAI.DesktopPet\**\*" />
+  </ItemGroup>
 
 </Project>

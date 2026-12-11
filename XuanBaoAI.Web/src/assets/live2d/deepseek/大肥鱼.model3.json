@@ -1,30 +1,76 @@
 {
-	"Version": 3,
-	"FileReferences": {
-		"Moc": "大肥鱼.moc3",
-		"Textures": [
-			"大肥鱼.4096/texture_00.png",
-			"大肥鱼.4096/texture_01.png",
-			"大肥鱼.4096/texture_02.png",
-			"大肥鱼.4096/texture_03.png",
-			"大肥鱼.4096/texture_04.png"
-		],
-		"Physics": "大肥鱼.physics3.json",
-		"DisplayInfo": "大肥鱼.cdi3.json"
-	},
-	"Groups": [
-		{
-			"Target": "Parameter",
-			"Name": "EyeBlink",
-			"Ids": [
-				"ParamEyeROpen",
-				"ParamEyeLOpen"
-			]
-		},
-		{
-			"Target": "Parameter",
-			"Name": "LipSync",
-			"Ids": []
-		}
-	]
+  "Version": 3,
+  "FileReferences": {
+    "Moc": "大肥鱼.moc3",
+    "Textures": [
+      "大肥鱼.4096/texture_00.png",
+      "大肥鱼.4096/texture_01.png",
+      "大肥鱼.4096/texture_02.png",
+      "大肥鱼.4096/texture_03.png",
+      "大肥鱼.4096/texture_04.png"
+    ],
+    "Physics": "大肥鱼.physics3.json",
+    "DisplayInfo": "大肥鱼.cdi3.json",
+    "Motions": {
+      "Idle": [
+        {
+          "File": "Animation/IDLE.motion3.json",
+          "FadeInTime": 0.5,
+          "FadeOutTime": 0.5
+        }
+      ],
+      "Tap": [
+        {
+          "File": "Animation/举手切默认手.motion3.json",
+          "FadeInTime": 0.3,
+          "FadeOutTime": 0.3
+        },
+        {
+          "File": "Animation/狗尾草切回默认手.motion3.json",
+          "FadeInTime": 0.3,
+          "FadeOutTime": 0.3
+        },
+        {
+          "File": "Animation/狗尾草切换出来.motion3.json",
+          "FadeInTime": 0.3,
+          "FadeOutTime": 0.3
+        },
+        {
+          "File": "Animation/竖手指切出来动画.motion3.json",
+          "FadeInTime": 0.3,
+          "FadeOutTime": 0.3
+        },
+        {
+          "File": "Animation/竖手指切回默认.motion3.json",
+          "FadeInTime": 0.3,
+          "FadeOutTime": 0.3
+        },
+        {
+          "File": "Animation/脱捕.motion3.json",
+          "FadeInTime": 0.3,
+          "FadeOutTime": 0.3
+        },
+        {
+          "File": "Animation/默认手切举手.motion3.json",
+          "FadeInTime": 0.3,
+          "FadeOutTime": 0.3
+        }
+      ]
+    }
+  },
+  "Groups": [
+    {
+      "Target": "Parameter",
+      "Name": "EyeBlink",
+      "Ids": [
+        "ParamEyeROpen",
+        "ParamEyeLOpen"
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Name": "LipSync",
+      "Ids": []
+    }
+  ]
 }

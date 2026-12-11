@@ -20,7 +20,7 @@ export class Live2dCanvasComponent implements AfterViewInit, OnChanges, OnDestro
   async ngAfterViewInit(): Promise<void> {
     this.disposed = false;
     try {
-      const app = new Application({ width: 240, height: 320, backgroundAlpha: 0, antialias: true, autoStart: true });
+      const app = new Application({ width: 320, height: 440, backgroundAlpha: 0, antialias: true, autoStart: true });
       this.app = app;
       this.host.nativeElement.appendChild(app.view);
       Live2DModel.registerTicker(Ticker);
@@ -41,10 +41,13 @@ export class Live2dCanvasComponent implements AfterViewInit, OnChanges, OnDestro
 
       console.log('模型是否可见:', model.visible);
       const bounds = model.getLocalBounds();
-      const scale = Math.min(220 / bounds.width, 300 / bounds.height);
+      const scale = Math.min(300 / bounds.width, 420 / bounds.height);
       model.scale.set(scale);
-      model.position.set(120 - (bounds.x + bounds.width / 2) * scale, 160 - (bounds.y + bounds.height / 2) * scale);
+      model.position.set(160 - (bounds.x + bounds.width / 2) * scale, 220 - (bounds.y + bounds.height / 2) * scale);
       app.stage.addChild(model);
+      // The original model3.json did not register any motion groups.
+      // Start the model's own looped IDLE animation.
+      model.motion('Idle', 0).catch(error => console.warn('Idle motion failed:', error));
 
       console.log('PixiJS Stage 子对象数量:', app.stage.children.length);
 
@@ -69,9 +72,17 @@ export class Live2dCanvasComponent implements AfterViewInit, OnChanges, OnDestro
       //     core.setParameterValueById('ParamEyeROpen', 0);
       //   }
       // };
+      let previousAction: PetAction = this.action;
+      let tapIndex = 0;
       this.tick = (_delta: number) => {
-        // 暂时禁用自定义参数控制
-        // 先确认 Live2D 基础渲染是否正常
+        if (this.action === previousAction) return;
+        previousAction = this.action;
+        if (this.action === 'playing') {
+          const tapCount = 7;
+          model.motion('Tap', tapIndex++ % tapCount).catch(error => console.warn('Tap motion failed:', error));
+        } else if (this.action === 'idle') {
+          model.motion('Idle', 0).catch(error => console.warn('Idle motion failed:', error));
+        }
       };
       app.ticker.add(this.tick);
     } catch (error) {

@@ -16,6 +16,7 @@ import { AIProvider } from '../../../core/models/ai-provider.model';
 import { UploadedFile } from '../../../core/models/uploaded-file.model';
 
 import { ChatFacade, ChatSendResult } from '../services/chat.facade';
+import { BrowserTtsService } from '../services/browser-tts.service';
 import { ChatSessionFacade } from '../services/chat-session.facade';
 import { FileAttachmentService } from '../services/file-attachment.service';
 
@@ -38,6 +39,7 @@ export class ChatPageComponent implements OnInit {
 
   constructor(
     private chatService: ChatService,
+    public tts: BrowserTtsService,
     public chatFacade: ChatFacade,
     public sessionFacade: ChatSessionFacade,
     public fileAttachmentService: FileAttachmentService,
@@ -248,7 +250,13 @@ export class ChatPageComponent implements OnInit {
     return this.fileAttachmentService.formatFileSize(bytes);
   }
 
-  // Chat management
+  private speakLatestAnswer(): void {
+   const messages = this.currentSession?.messages ?? [];
+   const answer = [...messages].reverse().find(m => m.role === 'assistant' && m.status === 'Completed');
+   if (answer) this.tts.speak(answer.content);
+ }
+
+ // Chat management
 
   async onMessageSent(text: string): Promise<void> {
 
@@ -268,6 +276,7 @@ export class ChatPageComponent implements OnInit {
 
     this.chatInput?.clearMessage();
 
+    this.tts.stop();
     const result: ChatSendResult =
       await this.chatFacade.sendMessage(
         text,
@@ -275,6 +284,7 @@ export class ChatPageComponent implements OnInit {
         this.selectedModel
       );
 
+    if (result === 'completed') this.speakLatestAnswer();
     if (result === 'failed') {
       this.chatInput?.setMessage(text);
     }
@@ -282,6 +292,7 @@ export class ChatPageComponent implements OnInit {
 
 
   stopGeneration(): void {
+    this.tts.stop();
     this.chatFacade.stopGeneration();
   }
 
@@ -325,6 +336,7 @@ export class ChatPageComponent implements OnInit {
 
     this.chatInput?.clearMessage();
 
+    this.tts.stop();
     const result = await this.chatFacade.sendMessage(
       question,
       this.selectedProvider,
@@ -332,6 +344,7 @@ export class ChatPageComponent implements OnInit {
       prompt
     );
 
+    if (result === 'completed') this.speakLatestAnswer();
     if (result === 'failed') {
       this.chatInput?.setMessage(question);
     }
@@ -341,6 +354,8 @@ export class ChatPageComponent implements OnInit {
       return;
     }
 
-    await this.chatFacade.retryLastResponse();
+    this.tts.stop();
+    const result = await this.chatFacade.retryLastResponse();
+    if (result === 'completed') this.speakLatestAnswer();
   }
 }

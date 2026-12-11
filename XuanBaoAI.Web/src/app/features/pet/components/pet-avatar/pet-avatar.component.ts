@@ -6,6 +6,7 @@ import { PetStateService } from '../../services/pet-state.service';
 import { PetChatBridgeService } from '../../services/pet-chat-bridge.service';
 import { PetAutonomyService } from '../../services/pet-autonomy.service';
 import { PetState } from '../../models/pet-state.model';
+import { PetTtsService } from '../../services/pet-tts.service';
 import { Live2dCanvasComponent } from './live2d-canvas.component';
 
 @Component({
@@ -19,10 +20,10 @@ export class PetAvatarComponent implements OnDestroy {
 
   state: PetState;
   private subscription: Subscription;
-  x = Math.max(0, window.innerWidth - 190);
-  y = Math.max(0, window.innerHeight - 225);
-  skin: 'placeholder' | 'custom' | 'live2d' = 'placeholder';
-  customImageAvailable = true;
+  x = Math.max(0, window.innerWidth - 340);
+  y = Math.max(0, window.innerHeight - 460);
+
+
   private pointer?: { id: number; x: number; y: number; originX: number; originY: number; moved: boolean };
 
   get statusText(): string {
@@ -37,8 +38,8 @@ export class PetAvatarComponent implements OnDestroy {
 
   @HostListener('window:resize')
   keepInView(): void {
-    this.x = Math.max(0, Math.min(this.x, window.innerWidth - 150));
-    this.y = Math.max(0, Math.min(this.y, window.innerHeight - 180));
+    this.x = Math.max(0, Math.min(this.x, window.innerWidth - 320));
+    this.y = Math.max(0, Math.min(this.y, window.innerHeight - 440));
   }
 
   onPointerDown(event: PointerEvent): void {
@@ -55,8 +56,8 @@ export class PetAvatarComponent implements OnDestroy {
     const dy = event.clientY - p.y;
     if (Math.abs(dx) + Math.abs(dy) > 6) p.moved = true;
     if (!p.moved) return;
-    this.x = Math.max(0, Math.min(p.originX + dx, window.innerWidth - 150));
-    this.y = Math.max(0, Math.min(p.originY + dy, window.innerHeight - 180));
+    this.x = Math.max(0, Math.min(p.originX + dx, window.innerWidth - 320));
+    this.y = Math.max(0, Math.min(p.originY + dy, window.innerHeight - 440));
   }
 
   onPointerUp(event: PointerEvent): void {
@@ -70,21 +71,13 @@ export class PetAvatarComponent implements OnDestroy {
     }
   }
 
-  onCustomImageError(): void {
-    this.customImageAvailable = false;
-  }
 
-  toggleSkin(event: MouseEvent): void {
-    event.stopPropagation();
-    this.skin = this.skin === 'placeholder' ? 'live2d' : this.skin === 'live2d' ? 'custom' : 'placeholder';
-    this.customImageAvailable = true;
-    localStorage.setItem('xuanbao.pet.skin', this.skin);
-  }
 
 
   constructor(
     private readonly petState: PetStateService,
     private readonly petChat: PetChatBridgeService,
+    public readonly tts: PetTtsService,
     private readonly autonomy: PetAutonomyService
   ) {
     try {
@@ -92,8 +85,6 @@ export class PetAvatarComponent implements OnDestroy {
       if (pos && Number.isFinite(pos.x) && Number.isFinite(pos.y)) {
         this.x = pos.x; this.y = pos.y;
       }
-      const savedSkin = localStorage.getItem('xuanbao.pet.skin');
-      this.skin = savedSkin === 'custom' || savedSkin === 'live2d' ? savedSkin : 'placeholder';
     } catch { /* ignore invalid saved settings */ }
     this.keepInView();
     this.autonomy.start();
@@ -104,6 +95,11 @@ export class PetAvatarComponent implements OnDestroy {
     });
   }
 
+
+  toggleTts(event: MouseEvent): void {
+    event.stopPropagation();
+    this.tts.toggle();
+  }
 
   ngOnDestroy(): void {
     this.autonomy.stop();

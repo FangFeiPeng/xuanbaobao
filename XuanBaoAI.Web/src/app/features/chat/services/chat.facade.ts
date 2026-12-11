@@ -6,6 +6,7 @@ import { ChatHistoryService } from '../../../core/services/chat-history.service'
 import { ChatMessage, ChatMessageStatus } from '../../../core/models/chat-message.model';
 import { ChatSession } from '../../../core/models/chat-session.model';
 import { ChatSessionFacade } from './chat-session.facade';
+import { PetTtsService } from '../../pet/services/pet-tts.service';
 import { PetChatBridgeService } from '../../pet/services/pet-chat-bridge.service';
 export type ChatSendResult =
     | 'completed'
@@ -26,6 +27,7 @@ export class ChatFacade {
         private chatService: ChatService,
         private historyService: ChatHistoryService,
         private sessionFacade: ChatSessionFacade,
+        private tts: PetTtsService,
         private petChat: PetChatBridgeService
     ) { }
 
@@ -44,6 +46,7 @@ export class ChatFacade {
 
 
         this.loading = true;
+        this.tts.stop();
         this.petChat.start();
         this.streaming = true;
         this.errorMessage = '';
@@ -176,6 +179,7 @@ export class ChatFacade {
             }
 
             this.petChat.finish('completed');
+            this.tts.speak(currentAssistant.content);
             return 'completed';
 
         } catch (error: any) {
@@ -274,6 +278,7 @@ export class ChatFacade {
         }
 
         this.loading = true;
+        this.tts.stop();
         this.petChat.start();
         this.streaming = true;
         this.errorMessage = '';
@@ -335,6 +340,7 @@ export class ChatFacade {
             }
 
             this.petChat.finish('completed');
+            this.tts.speak(assistantMessage.content);
             return 'completed';
 
         } catch (error: any) {
@@ -407,6 +413,7 @@ export class ChatFacade {
     }
 
     stopGeneration(): void {
+        this.tts.stop();
         this.streamController?.abort();
     }
 }

@@ -3,7 +3,6 @@
   *ngIf="state.visible"
   [attr.data-emotion]="state.emotion"
   [attr.data-action]="state.action"
-  [class.custom-skin]="skin === 'custom' && customImageAvailable"
   [style.left.px]="x"
   [style.top.px]="y"
   (pointerdown)="onPointerDown($event)"
@@ -12,27 +11,11 @@
   (pointercancel)="onPointerUp($event)"
 >
   <div class="pet-status">{{ statusText }}</div>
-  <button type="button" class="pet-skin-toggle" (pointerdown)="$event.stopPropagation()" (click)="toggleSkin($event)" aria-label="切换宠物形象">⇄</button>
-  <app-live2d-canvas *ngIf="skin === 'live2d'" [action]="state.action"></app-live2d-canvas>
-  <img *ngIf="skin === 'custom' && customImageAvailable"
-       class="pet-custom-image" src="assets/pet/character.png"
-       alt="自定义宠物形象" draggable="false" (error)="onCustomImageError()" />
-  <div class="pet-body" *ngIf="skin === 'placeholder' || (skin === 'custom' && !customImageAvailable)">
-    <div class="pet-hair"><span class="bang bang-left"></span><span class="bang bang-right"></span></div>
-    <div class="pet-ears">
-      <span class="ear left"></span>
-      <span class="ear right"></span>
-    </div>
+  <button type="button" class="pet-tts-toggle" (pointerdown)="$event.stopPropagation()"
+    (click)="toggleTts($event)" [attr.aria-pressed]="tts.enabled"
+    [attr.aria-label]="tts.enabled ? '关闭语音朗读' : '开启语音朗读'">
+    {{ tts.enabled ? '🔊' : '🔇' }}
+  </button>
+  <app-live2d-canvas [action]="state.action"></app-live2d-canvas>
 
-    <div class="pet-face">
-      <div class="eyes">
-        <span class="eye"></span>
-        <span class="eye"></span>
-      </div>
-
-      <div class="mouth"></div>
-    </div>
-  </div>
-
-  <div class="pet-shadow"></div>
 </div>
